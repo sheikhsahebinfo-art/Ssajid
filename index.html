@@ -1,0 +1,59 @@
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const segments = ["Dua 2 tk", "Dua 5 tk", "Dua 10 tk", "Dua 50 tk", "Dua 100 tk", "Unlimited Dua!"];
+const colors = ["#f94144", "#f3722c", "#f8961e", "#f9c74f", "#90be6d", "#43aa8b"];
+const numSegments = segments.length;
+let angle = 0;
+
+// Draw the wheel
+function drawWheel() {
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2;
+
+    for(let i = 0; i < numSegments; i++){
+        let startAngle = (i * 2 * Math.PI / numSegments) - Math.PI/2;
+        let endAngle = ((i+1) * 2 * Math.PI / numSegments) - Math.PI/2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+
+        // Segment text
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate((startAngle + endAngle)/2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fff";
+        ctx.font = "16px Arial";
+        ctx.fillText(segments[i], radius - 10, 5);
+        ctx.restore();
+    }
+}
+
+drawWheel();
+
+const spinBtn = document.getElementById('spin-btn');
+const resultDiv = document.getElementById('result');
+
+spinBtn.addEventListener('click', () => {
+    spinBtn.disabled = true;
+    let spins = Math.floor(Math.random() * 5) + 5; // random full spins
+    let randomAngle = 0; // rigged for Unlimited Dua
+
+    let segmentAngle = 360 / numSegments;
+    let targetSegment = segments.indexOf("Unlimited Dua!");
+    randomAngle = 360 * spins - (targetSegment * segmentAngle + segmentAngle/2);
+
+    angle = angle + randomAngle;
+    canvas.style.transition = 'transform 5s cubic-bezier(0.33, 1, 0.68, 1)';
+    canvas.style.transform = `rotate(${angle}deg)`;
+
+    setTimeout(() => {
+        resultDiv.innerText = "You have won: Unlimited Dua!";
+        alert("You have won: Unlimited Dua!");
+        spinBtn.disabled = false;
+    }, 5000);
+});
